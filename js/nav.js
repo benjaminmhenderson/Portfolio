@@ -1,24 +1,28 @@
 'use strict';
-// Written by Erika Lee for I360 Web Design at IU
-// Only for use in I360 and by I360 students
+// Mobile menu toggle with keyboard support and aria-expanded state.
+(() => {
+  const button = document.querySelector('.menu-button');
+  const open = document.querySelector('.open-menu');
+  const close = document.querySelector('.close-menu');
+  const items = document.querySelectorAll('.menu-item');
+  if (!button || !open || !close) return;
 
-let open = document.querySelector('.open-menu');
-let close = document.querySelector('.close-menu');
-let menuOpen = false;
+  button.setAttribute('role', 'button');
+  button.setAttribute('tabindex', '0');
+  button.setAttribute('aria-label', 'Main menu');
 
-function openMenu() {
-    open.style.display = 'none';
-    close.style.display = 'block';
-    menuOpen = true;
-    document.querySelectorAll('.menu-item').forEach((item) => item.classList.add('dropdown'));
-}
-function closeMenu() {
-    open.style.display = 'block';
-    close.style.display = 'none';
-    menuOpen = false;
-    document.querySelectorAll('.menu-item').forEach((item) => item.classList.remove('dropdown'));
-}
+  const setMenu = (isOpen) => {
+    open.style.display = isOpen ? 'none' : 'block';
+    close.style.display = isOpen ? 'block' : 'none';
+    button.setAttribute('aria-expanded', String(isOpen));
+    items.forEach((item) => item.classList.toggle('dropdown', isOpen));
+  };
 
-document.addEventListener('DOMContentLoaded', () => closeMenu());
-window.addEventListener("resize", closeMenu);
-document.querySelector('.menu-button').addEventListener('click', () => (menuOpen) ? closeMenu() : openMenu());
+  setMenu(false);
+  button.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'));
+  button.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); button.click(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  window.matchMedia('(max-width: 1064px)').addEventListener('change', () => setMenu(false));
+})();
